@@ -69,7 +69,7 @@ func newRouter(controller Controller) *gin.Engine {
 		ctx.String(http.StatusOK, "pong")
 	})
 
-	router.Any("/*proxyPath", controller.RateLimit)
+	router.NoRoute(controller.RateLimit)
 
 	return router
 }
