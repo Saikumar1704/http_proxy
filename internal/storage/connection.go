@@ -8,12 +8,12 @@ import (
 	"github.com/redis/go-redis/v9"
 )
 
-func Connection(ctx context.Context) (*redis.Client, error) {
+func Connection(ctx context.Context, addr string, db, poolSize int) (*redis.Client, error) {
 	opts := redis.Options{
-		Addr: "localhost:6379", // Redis server address
-		DB:   0,
+		Addr: addr, // Redis server address
+		DB:   db,
 
-		PoolSize:     10,              // Max active connections
+		PoolSize:     poolSize,        // Max active connections
 		MinIdleConns: 3,               // Minimum idle connections
 		DialTimeout:  5 * time.Second, // Timeout for establishing connections
 	}

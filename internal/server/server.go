@@ -19,11 +19,11 @@ type HTTPServer struct {
 	server     *http.Server
 }
 
-func NewServer(controller Controller) *HTTPServer {
+func NewServer(controller Controller, port string) *HTTPServer {
 	router := newRouter(controller)
 
 	server := &http.Server{
-		Addr:         fmt.Sprintf(":%s", "8080"),
+		Addr:         fmt.Sprintf(":%s", port),
 		Handler:      router,
 		ReadTimeout:  10 * time.Second,
 		WriteTimeout: 10 * time.Second,
@@ -48,8 +48,8 @@ func (s *HTTPServer) Start(ctx context.Context) {
 
 	select {
 	case <-ctx.Done():
-		// Create a forced deadline context for the cleanup phase
-		// This gives active requests a maximum of 10 seconds to finish processing
+		// create a forced deadline context for the cleanup phase
+		// this gives active requests a maximum of 10 seconds to finish processing
 		shutdownCtx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 		defer cancel()
 		if err := s.server.Shutdown(shutdownCtx); err != nil {

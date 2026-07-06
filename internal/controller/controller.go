@@ -1,7 +1,6 @@
 package controller
 
 import (
-	"fmt"
 	"net/http"
 	"net/http/httputil"
 	"net/url"
@@ -14,8 +13,8 @@ type Controller struct {
 	proxy     *httputil.ReverseProxy
 }
 
-func NewController(redisRepo RedisRepo) *Controller {
-	proxy, err := newProxy()
+func NewController(redisRepo RedisRepo, backendURL string) *Controller {
+	proxy, err := newProxy(backendURL)
 	if err != nil {
 		panic(err)
 	}
@@ -25,8 +24,8 @@ func NewController(redisRepo RedisRepo) *Controller {
 	}
 }
 
-func newProxy() (*httputil.ReverseProxy, error) {
-	target, err := url.Parse("http://localhost:9090")
+func newProxy(backendURL string) (*httputil.ReverseProxy, error) {
+	target, err := url.Parse(backendURL)
 	if err != nil {
 		return nil, err
 	}
@@ -37,9 +36,7 @@ func newProxy() (*httputil.ReverseProxy, error) {
 func (c *Controller) RateLimit(ctx *gin.Context) {
 	clientIP := ctx.ClientIP()
 
-	fmt.Println("clientIP", clientIP)
-
-	allowed, err := c.redisRepo.RateLimit(ctx, clientIP, 5)
+	allowed, err := c.redisRepo.RateLimit(ctx, clientIP)
 	if err != nil {
 		ctx.AbortWithStatusJSON(http.StatusInternalServerError, gin.H{
 			"error": err.Error(),

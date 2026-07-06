@@ -10,16 +10,19 @@ import (
 )
 
 type RedisRepo struct {
-	db *redis.Client
+	db                *redis.Client
+	rateLimitWindowMS int64
+	rateLimitMax      int64
 }
 
-func NewRedisRepo(redisClinet *redis.Client) *RedisRepo {
+func NewRedisRepo(redisClinet *redis.Client,
+	rateLimitWindowMS, rateLimitMax int64) *RedisRepo {
 	return &RedisRepo{
-		db: redisClinet,
+		db:                redisClinet,
+		rateLimitWindowMS: rateLimitWindowMS,
+		rateLimitMax:      rateLimitMax,
 	}
 }
-
-var windowMs = 60000
 
 var slidingWindowScript = redis.NewScript(`
 	redis.call('ZREMRANGEBYSCORE', KEYS[1], '-inf', ARGV[1] - ARGV[2])
@@ -32,7 +35,7 @@ var slidingWindowScript = redis.NewScript(`
 	end
 `)
 
-func (r *RedisRepo) RateLimit(ctx context.Context, clinetID string, limit int64) (bool, error) {
+func (r *RedisRepo) RateLimit(ctx context.Context, clinetID string) (bool, error) {
 	key := fmt.Sprintf("ratelimit:%s", clinetID)
 	now := time.Now().UnixMilli()
 
@@ -43,7 +46,7 @@ func (r *RedisRepo) RateLimit(ctx context.Context, clinetID string, limit int64)
 		ctx,
 		r.db,
 		[]string{key},
-		now, windowMs, limit, member,
+		now, r.rateLimitWindowMS, r.rateLimitMax, member,
 	).Result()
 	if err != nil {
 		return false, fmt.Errorf("redis script error :%w", err)

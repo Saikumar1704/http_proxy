@@ -1,8 +1,9 @@
-module github.com/Saikumar1704/http_proxy.git
+module github.com/Saikumar1704/rate_limiter_proxy
 
 go 1.25.6
 
 require (
+	github.com/caarlos0/env/v11 v11.4.1
 	github.com/gin-gonic/gin v1.12.0
 	github.com/redis/go-redis/v9 v9.21.0
 )

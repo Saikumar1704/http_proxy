@@ -6,7 +6,7 @@ import (
 	"os/signal"
 	"syscall"
 
-	"github.com/Saikumar1704/http_proxy.git/cmd/bootstrap"
+	"github.com/Saikumar1704/rate_limiter_proxy/cmd/bootstrap"
 )
 
 func main() {
