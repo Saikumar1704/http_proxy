@@ -8,6 +8,7 @@ import (
 	"time"
 
 	"github.com/gin-gonic/gin"
+	"github.com/prometheus/client_golang/prometheus/promhttp"
 )
 
 type Controller interface {
@@ -68,6 +69,8 @@ func newRouter(controller Controller) *gin.Engine {
 	router.GET("/ping", func(ctx *gin.Context) {
 		ctx.String(http.StatusOK, "pong")
 	})
+
+	router.GET("/metrics", gin.WrapH(promhttp.Handler()))
 
 	router.NoRoute(controller.RateLimit)
 
