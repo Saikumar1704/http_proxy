@@ -13,15 +13,35 @@ type RedisRepo struct {
 	db                *redis.Client
 	rateLimitWindowMS int64
 	rateLimitMax      int64
+	metrics           Metrics
 }
 
-func NewRedisRepo(redisClinet *redis.Client,
+type Metrics interface {
+	CountRedisPoolConnections(state string, c float64)
+}
+
+func NewRedisRepo(redisClinet *redis.Client, metrics Metrics,
 	rateLimitWindowMS, rateLimitMax int64) *RedisRepo {
+	startRedisPoolMetrics(redisClinet, metrics)
 	return &RedisRepo{
 		db:                redisClinet,
 		rateLimitWindowMS: rateLimitWindowMS,
 		rateLimitMax:      rateLimitMax,
 	}
+}
+
+func startRedisPoolMetrics(redisClinet *redis.Client, metrics Metrics) {
+	go func() {
+		ticker := time.NewTicker(10 * time.Second)
+		defer ticker.Stop()
+
+		for range ticker.C {
+			stats := redisClinet.PoolStats()
+			metrics.CountRedisPoolConnections("total_connections", float64(stats.TotalConns))
+			metrics.CountRedisPoolConnections("idle_connections", float64(stats.IdleConns))
+			metrics.CountRedisPoolConnections("active_connections", float64(stats.TotalConns-stats.IdleConns))
+		}
+	}()
 }
 
 var slidingWindowScript = redis.NewScript(`
